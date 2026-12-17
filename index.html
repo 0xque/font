@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>0XQUE Heavy Block — Type Tester</title>
+<link rel="preload" href="0XQUE-HeavyBlock.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Block;src:url(0XQUE-HeavyBlock.woff2) format("woff2")}
+*{box-sizing:border-box}
+body{--paper:#f7f6ef;--ink:#121212;--blue:#183edf;--line:#12121224;margin:0;padding:0 4vw;background:var(--paper);color:var(--ink);font: bold 13px/1.3 'Courier New',monospace}
+body.dark{--paper:#141414;--ink:#faf9f1;--line:#ffffff26;--blue:#98adff}
+header,nav,footer,.bar,.tools,label,.samples{display:flex;align-items:center;gap:18px}
+header,footer,.bar{justify-content:space-between}
+header{padding:24px 0;border-bottom:1px solid}
+h1{font:inherit;font-size:16px;margin:0;display:flex;align-items:center;gap:14px}
+.logo{font:42px/.95 Block;color:var(--blue);letter-spacing:-1px}
+a,button{color:inherit;text-decoration:none;cursor:pointer;font:inherit;background:none;border:none;padding:0}
+button:hover,a:hover,.active{color:var(--blue)}
+nav a{padding:13px 18px;border:1px solid}
+nav a:first-child{background:#183edf;color:white;border-color:#183edf}
+nav a:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.bar{padding:24px 0 16px}
+small{font:inherit;color:var(--blue)}
+.stage{position:relative;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:4.6vw 4.6vw;background-position:center;border:1px solid var(--line);display:grid;align-items:center;min-height:clamp(330px,41vw,62vh)}
+i{position:absolute;width:17px;height:17px;background:linear-gradient(currentColor,currentColor) center/1px 100% no-repeat,linear-gradient(currentColor,currentColor) center/100% 1px no-repeat;pointer-events:none}
+i:nth-child(odd){left:-9px}i:nth-child(even){right:-9px}i:nth-child(-n+2){top:-9px}i:nth-child(n+3){bottom:-9px}
+textarea{display:block;width:100%;min-width:0;border:none;color:inherit;background:transparent;resize:none;text-align:center;font:40vw/1 Block,monospace;padding:0;caret-color:var(--blue);outline:none;overflow-wrap:anywhere}
+.stage:focus-within{border-color:var(--blue)}
+.tools{display:grid;grid-template-columns:1fr 1fr auto auto;gap:4vw;padding:28px 0;border-bottom:1px solid}
+label{gap:12px}input{width:100%;min-width:0;accent-color:var(--blue);cursor:pointer}
+output{color:var(--blue);min-width:55px;text-align:right}
+footer{padding:24px 0;font-size:12px}
+::selection{background:#183edf;color:white}
+@media(max-width:760px){body{padding:0 5vw;font-size:12px}header{flex-wrap:wrap;gap:14px;padding:16px 0}nav{width:100%;gap:8px}nav a{flex:1;text-align:center;padding:12px 4px}.tools{grid-template-columns:1fr 1fr;gap:22px;padding:22px 0}label{grid-column:span 2}.bar{flex-wrap:wrap;gap:12px}.stage{min-height:37vh;background-size:9vw 9vw}.samples{gap:14px}footer{font-size:10px}}
+</style>
+<header><h1><span class="logo">0x</span> 0XQUE / HEAVY BLOCK</h1><nav><a download href="0XQUE-HeavyBlock.ttf">↓ DOWNLOAD TTF</a><a download href="0XQUE-HeavyBlock.woff2">↓ WEB WOFF2</a></nav></header>
+<main>
+<div class="bar"><small>01 / CLICK TO TYPE</small><div class="samples"><button class="active">0xque</button><button>ABC</button><button>abc</button><button>123</button></div></div>
+<div class="stage"><i></i><i></i><i></i><i></i><textarea rows="1" aria-label="Test the font" spellcheck="false" autocapitalize="off" maxlength="600" placeholder="Type">0xque</textarea></div>
+<div class="tools">
+<label>SIZE<input type="range" min="16" max="800" id="size"><output for="size"></output></label>
+<label>SPACING<input type="range" min="-40" max="180" value="0" id="space"><output for="space"></output></label>
+<button id="invert" aria-pressed="false">◐ INVERT</button><button id="reset">↺ RESET</button>
+</div></main>
+<footer><span>0XQUE © 2026 &nbsp; / &nbsp; V1.0</span><a href="https://github.com/0xque/font">VIEW ON GITHUB ↗</a></footer>
+<script>
+const $=s=>document.querySelector(s),area=$('textarea'),size=$('#size'),space=$('#space'),invert=$('#invert'),buttons=[...document.querySelectorAll('.samples button')]
+const samples=['0xque','ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz','0123456789']
+const measure=document.createElement("canvas").getContext("2d")
+let auto=true
+function draw(){
+ const w=area.clientWidth
+ if(auto){
+  measure.font="1000px Block, monospace"
+  const width=Math.max(...(area.value||"Type").split("\n").map(line=>measure.measureText(line).width/1000))
+  size.value=Math.min(800,w*.424,w*.94/width)
+ }
+ area.style.fontSize=size.value+'px'
+ area.style.letterSpacing=space.value/1000+'em'
+ size.nextElementSibling.value=size.value+'px'
+ space.nextElementSibling.value=space.value/10+'%'
+ area.style.height='1px'
+ area.style.height=area.scrollHeight+2+'px'
+ buttons.forEach((b,i)=>b.classList.toggle('active',area.value===samples[i]))
+}
+function sample(i){area.value=samples[i];auto=true;space.value=0;draw()}
+buttons.forEach((b,i)=>b.onclick=()=>sample(i))
+size.oninput=()=>{auto=false;draw()}
+space.oninput=()=>{auto=false;draw()}
+area.oninput=draw
+area.onfocus=()=>{if(samples.includes(area.value))requestAnimationFrame(()=>area.select())}
+invert.onclick=()=>invert.setAttribute('aria-pressed',document.body.classList.toggle('dark'))
+$('#reset').onclick=()=>{if(document.body.classList.contains('dark'))invert.click();sample(0)}
+window.onresize=draw
+draw();document.fonts.ready.then(draw)
+</script></html>
